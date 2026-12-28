@@ -24,6 +24,20 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.15.1"
+          cache: npm
+          cache-dependency-path: skills/statechart/scripts/package-lock.json
+      - name: Install locked statechart test dependencies
+        working-directory: skills/statechart/scripts
+        run: npm ci --ignore-scripts
+      - name: Verify statechart offline tests
+        working-directory: skills/statechart/scripts
+        run: npm run test:offline
+      - name: Verify statechart renderer tests
+        working-directory: skills/statechart/scripts
+        run: npm run test:render
       - name: Install test dependencies
         run: |
           uv sync --frozen

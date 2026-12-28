@@ -3,6 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test"
+    "test": "npm run test:offline && npm run test:render",
+    "test:offline": "node --disable-warning=ExperimentalWarning --test test/messages.test.ts test/lean-attribute.test.ts test/lean-cli.test.ts test/lean-deps.test.ts test/lean-steps.test.ts test/lean-view.test.ts",
+    "test:render": "node --disable-warning=ExperimentalWarning --test test/lean-render.test.ts",
+    "test:live": "node --input-type=module -e \"import fs from 'node:fs'; if (!process.env.LEAN_SYSROOT) { console.error('Set LEAN_SYSROOT to Lean v4.34.1.'); process.exit(2); } if (!process.env.TLA2TOOLS || !fs.existsSync(process.env.TLA2TOOLS)) { console.error('Set TLA2TOOLS to an existing tla2tools.jar.'); process.exit(2); }\" && node --disable-warning=ExperimentalWarning --test test/lean-live.test.ts test/tla-cli.test.ts",
+    "test:launcher": "node --disable-warning=ExperimentalWarning --test test/lean-cli.test.ts"
+  },
+  "devDependencies": {
+    "fast-check": "4.5.3",
+    "jsdom": "26.1.0",
+    "mermaid": "11.16.0",
+    "pele": "1.9.0"
+  },
+  "engines": {
+    "node": ">=22.18.0 <23 || >=23.6.0"
   }
 }
