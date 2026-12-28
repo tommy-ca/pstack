@@ -70,7 +70,7 @@ Aim for 20 arrows or fewer. First coarsen `state()` labels. Merge values that be
 
 ## Show the chart
 
-Show `chart.mmd` as a `mermaid` code block. TLC counts up to 500 states on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
+Show `chart.mmd` as a `mermaid` code block. The command draws the whole graph when TLC counts at most 500 states on the config as written. Above 500 states, it draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
 
 Render charts with Pele per `references/render.md` when the reader asks for an image or a chart is too large to read as text. Do not use another renderer unless the reader asks for it.
 
