@@ -56,7 +56,11 @@ EXCLUSIONS = {
     },
     "skills/statechart/scripts/test": {
         "mode": "exclude",
-        "reason": "Static statechart test fixtures, oracles, and integration tests; excluded per Laziness Protocol and YAGNI",
+        "reason": "Static statechart fixtures remain excluded. The Lean 4 statechart mode is deferred, so its upstream tests and corpus are not adopted; the portable messages.test.ts exception is preserved separately.",
+    },
+    "skills/statechart/scripts/lean": {
+        "mode": "exclude",
+        "reason": "Lean 4 statechart mode is deferred because no production caller needs it.",
     },
 }
 
@@ -83,9 +87,18 @@ KNOWN_DEFECT_EXCEPTIONS = {
 
 # Known adaptations where host-neutral intent is preserved with host mapping
 ADAPTED_PREFIXES = (
+    "docs/guide/06-verify-and-ship.md",
+    "docs/guide/09-make-it-yours.md",
+    "skills/no-prose/SKILL.md",
     "skills/poteto-mode/SKILL.md",
     "skills/poteto-mode/playbooks/",
     "skills/poteto-mode/scripts/",
+    "skills/poteto-help/SKILL.md",
+    "skills/poteto-help/references/recipes.md",
+    "skills/statechart/SKILL.md",
+    "skills/statechart/references/render.md",
+    "skills/statechart/scripts/statechart.ts",
+    "skills/statechart/scripts/worker.ts",
     "skills/how/",
     "skills/reflect/",
     "skills/architect/",
@@ -94,6 +107,12 @@ ADAPTED_PREFIXES = (
     "skills/figure-it-out/",
     "README.md",
 )
+
+ADAPTED_REASONS = {
+    "docs/guide/06-verify-and-ship.md": "Keep the local TLA+/host verification workflow; defer only the upstream Lean 4 statechart addition.",
+    "skills/statechart/scripts/statechart.ts": "Keep the local TLA+/TLC command path and record that the Lean 4 statechart mode is deferred because no production caller needs it.",
+    "skills/statechart/scripts/worker.ts": "Keep the local TLA+/TLC worker path and record that the Lean 4 statechart mode is deferred because no production caller needs it.",
+}
 
 
 def get_pin(root: Path | None = None) -> str:
@@ -227,13 +246,16 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
     local_file = active_root / canonical_path
     if local_file.is_file():
         is_adapted = any(canonical_path.startswith(prefix) for prefix in ADAPTED_PREFIXES)
-        return {
+        result = {
             "path": canonical_path,
             "canonical_hash": blob_hash,
             "category": "skill",
             "mode": "adapt" if is_adapted else "preserve",
             "local_path": canonical_path,
         }
+        if canonical_path in ADAPTED_REASONS:
+            result["reason"] = ADAPTED_REASONS[canonical_path]
+        return result
 
     return {
         "path": canonical_path,
@@ -254,6 +276,22 @@ def classify_drift_entry(rel_path: str, status: str) -> Dict[str, Any]:
             "bucket": "host_cursor" if "cursor" in ex["reason"].lower() else "verification_skills",
             "mode": "exclude",
             "note": ex["reason"],
+        }
+    if rel_path in ADAPTED_REASONS:
+        return {
+            "path": rel_path,
+            "status": status,
+            "bucket": "verification_skills",
+            "mode": "adapt",
+            "note": ADAPTED_REASONS[rel_path],
+        }
+    if rel_path == "docs/guide/06-verify-and-ship.md":
+        return {
+            "path": rel_path,
+            "status": status,
+            "bucket": "packaging_docs",
+            "mode": "adapt",
+            "note": ADAPTED_REASONS[rel_path],
         }
     if rel_path in (
         "skills/create-formal-verification-skill/SKILL.md",
