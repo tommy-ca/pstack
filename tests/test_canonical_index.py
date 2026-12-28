@@ -158,7 +158,6 @@ def test_canonical_index_classify_drift_cli(tmp_path: Path) -> None:
 
 
 def test_canonical_index_compacted_statechart_exclusions(tmp_path: Path) -> None:
-    """Prove statechart test exclusions are compacted to a single prefix entry without blanket local overrides."""
     statechart_keys = [k for k in canonical_index.EXCLUSIONS if k.startswith("skills/statechart/scripts/test")]
     assert statechart_keys == ["skills/statechart/scripts/test"], f"Expected single prefix entry, got {statechart_keys}"
 
@@ -167,6 +166,15 @@ def test_canonical_index_compacted_statechart_exclusions(tmp_path: Path) -> None
     assert preserved_res["mode"] == "preserve"
     gap_res = canonical_index.classify_artifact("skills/statechart/scripts/test/messages.test.ts", "dummy_hash", root=tmp_path)
     assert gap_res["mode"] == "gap"
+
+    for path in (
+        "skills/statechart/scripts/test/lean-cli.test.ts",
+        "skills/statechart/scripts/test/lean-corpus/Clean/facts.json",
+        "skills/statechart/scripts/test/corpus/FirstRule/verdict-1.out",
+        "skills/statechart/scripts/test/tla-cli.test.ts",
+    ):
+        assert canonical_index.is_preserved_under_exclusion(path)
+        assert canonical_index.classify_artifact(path, "dummy_hash")["mode"] == "preserve"
 
     # Excluded files stay excluded even if present locally
     leaked = tmp_path / "skills/make-bot-ui/SKILL.md"
@@ -177,6 +185,9 @@ def test_canonical_index_compacted_statechart_exclusions(tmp_path: Path) -> None
     # And excludes omitted fixtures/tests under the prefix
     excluded_res = canonical_index.classify_artifact("skills/statechart/scripts/test/corpus/Counter/chart.mmd", "dummy_hash")
     assert excluded_res["mode"] == "exclude"
+    assert not canonical_index.is_preserved_under_exclusion(
+        "skills/statechart/scripts/test/corpus/Counter/chart.mmd"
+    )
 
 
 def test_vendored_entrypoints_stay_executable() -> None:

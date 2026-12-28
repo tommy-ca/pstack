@@ -63,7 +63,19 @@ EXCLUSIONS = {
 # Explicit preserved files nested inside an excluded prefix (#1328)
 PRESERVED_UNDER_EXCLUSIONS = frozenset({
     "skills/statechart/scripts/test/messages.test.ts",
+    "skills/statechart/scripts/test/corpus/FirstRule/verdict-1.out",
+    "skills/statechart/scripts/test/tla-cli.test.ts",
 })
+PRESERVED_UNDER_EXCLUSION_PREFIXES = (
+    "skills/statechart/scripts/test/lean-",
+    "skills/statechart/scripts/test/lean-corpus/",
+)
+
+
+def is_preserved_under_exclusion(canonical_path: str) -> bool:
+    return canonical_path in PRESERVED_UNDER_EXCLUSIONS or any(
+        canonical_path.startswith(prefix) for prefix in PRESERVED_UNDER_EXCLUSION_PREFIXES
+    )
 
 # Known upstream semantic defects with tracked local adaptations (#204, #205)
 KNOWN_DEFECT_EXCEPTIONS = {
@@ -174,7 +186,7 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
     # Check explicit exclusions
     for exc_path, info in EXCLUSIONS.items():
         if canonical_path == exc_path or canonical_path.startswith(exc_path + "/"):
-            if canonical_path in PRESERVED_UNDER_EXCLUSIONS:
+            if is_preserved_under_exclusion(canonical_path):
                 continue
             return {
                 "path": canonical_path,
@@ -246,7 +258,7 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
 
 def classify_drift_entry(rel_path: str, status: str) -> Dict[str, Any]:
     """Partition upstream changes into Swarm buckets and assess portability impact."""
-    if (rel_path in EXCLUSIONS or any(rel_path.startswith(k + "/") for k in EXCLUSIONS)) and rel_path not in PRESERVED_UNDER_EXCLUSIONS:
+    if (rel_path in EXCLUSIONS or any(rel_path.startswith(k + "/") for k in EXCLUSIONS)) and not is_preserved_under_exclusion(rel_path):
         ex = EXCLUSIONS.get(rel_path) or next(v for k, v in EXCLUSIONS.items() if rel_path.startswith(k + "/"))
         return {
             "path": rel_path,
