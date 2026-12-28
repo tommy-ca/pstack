@@ -277,19 +277,19 @@ def classify_drift_entry(rel_path: str, status: str) -> Dict[str, Any]:
             "mode": "exclude",
             "note": ex["reason"],
         }
-    if rel_path in ADAPTED_REASONS:
-        return {
-            "path": rel_path,
-            "status": status,
-            "bucket": "verification_skills",
-            "mode": "adapt",
-            "note": ADAPTED_REASONS[rel_path],
-        }
     if rel_path == "docs/guide/06-verify-and-ship.md":
         return {
             "path": rel_path,
             "status": status,
             "bucket": "packaging_docs",
+            "mode": "adapt",
+            "note": ADAPTED_REASONS[rel_path],
+        }
+    if rel_path in ADAPTED_REASONS:
+        return {
+            "path": rel_path,
+            "status": status,
+            "bucket": "verification_skills",
             "mode": "adapt",
             "note": ADAPTED_REASONS[rel_path],
         }
