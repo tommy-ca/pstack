@@ -203,6 +203,7 @@ def test_canonical_index_explicitly_defers_0151_lean_statechart_paths() -> None:
         assert "Lean 4 statechart mode is deferred" in artifact.get("reason", ""), path
         drift = canonical_index.classify_drift_entry(path, "M")
         assert drift["mode"] == "adapt", path
+        assert drift["bucket"] == "verification_skills", path
         assert "Keep the local TLA+/TLC" in drift["note"], path
         assert "Lean 4 statechart mode is deferred" in drift["note"], path
 
@@ -219,6 +220,7 @@ def test_canonical_index_explicitly_defers_0151_lean_statechart_paths() -> None:
         "docs/guide/06-verify-and-ship.md", "M"
     )
     assert drift_guide["mode"] == "adapt"
+    assert drift_guide["bucket"] == "packaging_docs"
     assert "defer only the upstream Lean 4 statechart addition" in drift_guide["note"]
 
 
