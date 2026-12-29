@@ -179,6 +179,67 @@ def test_canonical_index_compacted_statechart_exclusions(tmp_path: Path) -> None
     assert excluded_res["mode"] == "exclude"
 
 
+def test_canonical_index_explicitly_defers_0151_lean_statechart_paths() -> None:
+    deferred_paths = (
+        "skills/statechart/scripts/lean/Extract.lean",
+        "skills/statechart/scripts/test/lean-attribute.test.ts",
+        "skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean",
+        "skills/statechart/scripts/test/pipeline.test.ts",
+    )
+
+    for path in deferred_paths:
+        artifact = canonical_index.classify_artifact(path, "dummy_hash")
+        assert artifact["mode"] == "exclude", path
+        assert "Lean 4 statechart mode is deferred" in artifact.get("reason", ""), path
+
+    adapted_paths = (
+        "skills/statechart/scripts/statechart.ts",
+        "skills/statechart/scripts/worker.ts",
+    )
+    for path in adapted_paths:
+        artifact = canonical_index.classify_artifact(path, "dummy_hash")
+        assert artifact["mode"] == "adapt", path
+        assert "Keep the local TLA+/TLC" in artifact.get("reason", ""), path
+        assert "Lean 4 statechart mode is deferred" in artifact.get("reason", ""), path
+        drift = canonical_index.classify_drift_entry(path, "M")
+        assert drift["mode"] == "adapt", path
+        assert drift["bucket"] == "verification_skills", path
+        assert "Keep the local TLA+/TLC" in drift["note"], path
+        assert "Lean 4 statechart mode is deferred" in drift["note"], path
+
+    guide = canonical_index.classify_artifact("docs/guide/06-verify-and-ship.md", "dummy_hash")
+    assert guide["mode"] == "adapt"
+    assert "defer only the upstream Lean 4 statechart addition" in guide.get("reason", "")
+
+    renderer_regression = canonical_index.classify_artifact(
+        "skills/statechart/scripts/test/messages.test.ts", "dummy_hash"
+    )
+    assert renderer_regression["mode"] == "preserve"
+
+    drift_guide = canonical_index.classify_drift_entry(
+        "docs/guide/06-verify-and-ship.md", "M"
+    )
+    assert drift_guide["mode"] == "adapt"
+    assert drift_guide["bucket"] == "packaging_docs"
+    assert "defer only the upstream Lean 4 statechart addition" in drift_guide["note"]
+
+
+def test_canonical_index_limits_lean_exclusion_reason_to_lean_tests() -> None:
+    lean_pipeline = "skills/statechart/scripts/test/pipeline.test.ts"
+    artifact = canonical_index.classify_artifact(lean_pipeline, "dummy_hash")
+    assert artifact["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" in artifact["reason"]
+
+    drift = canonical_index.classify_drift_entry(lean_pipeline, "M")
+    assert drift["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" in drift["note"]
+
+    retained_test = "skills/statechart/scripts/test/cli.test.ts"
+    artifact = canonical_index.classify_artifact(retained_test, "dummy_hash")
+    assert artifact["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" not in artifact["reason"]
+
+
 def test_vendored_entrypoints_stay_executable() -> None:
     for path in (
         "skills/poteto-mode/scripts/watch-pr/watch-pr",

@@ -60,6 +60,25 @@ EXCLUSIONS = {
     },
 }
 
+LEAN_DEFERRED_EXCLUSIONS = {
+    path: {
+        "mode": "exclude",
+        "reason": "Lean 4 statechart mode is deferred because no production caller needs it.",
+    }
+    for path in (
+        "skills/statechart/scripts/lean",
+        "skills/statechart/scripts/test/lean-corpus",
+        "skills/statechart/scripts/test/lean-attribute.test.ts",
+        "skills/statechart/scripts/test/lean-cli.test.ts",
+        "skills/statechart/scripts/test/lean-deps.test.ts",
+        "skills/statechart/scripts/test/lean-live.test.ts",
+        "skills/statechart/scripts/test/lean-render.test.ts",
+        "skills/statechart/scripts/test/lean-steps.test.ts",
+        "skills/statechart/scripts/test/lean-view.test.ts",
+        "skills/statechart/scripts/test/pipeline.test.ts",
+    )
+}
+
 # Explicit preserved files nested inside an excluded prefix (#1328)
 PRESERVED_UNDER_EXCLUSIONS = frozenset({
     "skills/statechart/scripts/test/messages.test.ts",
@@ -83,9 +102,18 @@ KNOWN_DEFECT_EXCEPTIONS = {
 
 # Known adaptations where host-neutral intent is preserved with host mapping
 ADAPTED_PREFIXES = (
+    "docs/guide/06-verify-and-ship.md",
+    "docs/guide/09-make-it-yours.md",
+    "skills/no-prose/SKILL.md",
     "skills/poteto-mode/SKILL.md",
     "skills/poteto-mode/playbooks/",
     "skills/poteto-mode/scripts/",
+    "skills/poteto-help/SKILL.md",
+    "skills/poteto-help/references/recipes.md",
+    "skills/statechart/SKILL.md",
+    "skills/statechart/references/render.md",
+    "skills/statechart/scripts/statechart.ts",
+    "skills/statechart/scripts/worker.ts",
     "skills/how/",
     "skills/reflect/",
     "skills/architect/",
@@ -94,6 +122,12 @@ ADAPTED_PREFIXES = (
     "skills/figure-it-out/",
     "README.md",
 )
+
+ADAPTED_REASONS = {
+    "docs/guide/06-verify-and-ship.md": "Keep the local TLA+/host verification workflow; defer only the upstream Lean 4 statechart addition.",
+    "skills/statechart/scripts/statechart.ts": "Keep the local TLA+/TLC command path and record that the Lean 4 statechart mode is deferred because no production caller needs it.",
+    "skills/statechart/scripts/worker.ts": "Keep the local TLA+/TLC worker path and record that the Lean 4 statechart mode is deferred because no production caller needs it.",
+}
 
 
 def get_pin(root: Path | None = None) -> str:
@@ -106,6 +140,15 @@ def get_pin(root: Path | None = None) -> str:
     if not m:
         raise SystemExit("UPSTREAM missing `tree <40-hex>` line")
     return m.group(1)
+
+
+def matching_exclusion(canonical_path: str) -> tuple[str, Dict[str, str]] | None:
+    matches = [
+        (path, info)
+        for path, info in (EXCLUSIONS | LEAN_DEFERRED_EXCLUSIONS).items()
+        if canonical_path == path or canonical_path.startswith(path + "/")
+    ]
+    return max(matches, key=lambda item: len(item[0]), default=None)
 
 
 def get_git_cache_root(root: Path | None = None) -> Optional[Path]:
@@ -172,17 +215,16 @@ def list_tree_artifacts(cache: Path, tree_sha: str) -> List[Dict[str, str]]:
 def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = None) -> Dict[str, Any]:
     active_root = root if root is not None else ROOT
     # Check explicit exclusions
-    for exc_path, info in EXCLUSIONS.items():
-        if canonical_path == exc_path or canonical_path.startswith(exc_path + "/"):
-            if canonical_path in PRESERVED_UNDER_EXCLUSIONS:
-                continue
-            return {
-                "path": canonical_path,
-                "canonical_hash": blob_hash,
-                "category": "excluded",
-                "mode": info["mode"],
-                "reason": info["reason"],
-            }
+    exclusion = matching_exclusion(canonical_path)
+    if exclusion is not None and canonical_path not in PRESERVED_UNDER_EXCLUSIONS:
+        _, info = exclusion
+        return {
+            "path": canonical_path,
+            "canonical_hash": blob_hash,
+            "category": "excluded",
+            "mode": info["mode"],
+            "reason": info["reason"],
+        }
 
     # Principles
     if canonical_path.startswith("skills/principle-") and canonical_path.endswith("/SKILL.md"):
@@ -227,13 +269,16 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
     local_file = active_root / canonical_path
     if local_file.is_file():
         is_adapted = any(canonical_path.startswith(prefix) for prefix in ADAPTED_PREFIXES)
-        return {
+        result = {
             "path": canonical_path,
             "canonical_hash": blob_hash,
             "category": "skill",
             "mode": "adapt" if is_adapted else "preserve",
             "local_path": canonical_path,
         }
+        if canonical_path in ADAPTED_REASONS:
+            result["reason"] = ADAPTED_REASONS[canonical_path]
+        return result
 
     return {
         "path": canonical_path,
@@ -246,14 +291,31 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
 
 def classify_drift_entry(rel_path: str, status: str) -> Dict[str, Any]:
     """Partition upstream changes into Swarm buckets and assess portability impact."""
-    if (rel_path in EXCLUSIONS or any(rel_path.startswith(k + "/") for k in EXCLUSIONS)) and rel_path not in PRESERVED_UNDER_EXCLUSIONS:
-        ex = EXCLUSIONS.get(rel_path) or next(v for k, v in EXCLUSIONS.items() if rel_path.startswith(k + "/"))
+    exclusion = matching_exclusion(rel_path)
+    if exclusion is not None and rel_path not in PRESERVED_UNDER_EXCLUSIONS:
+        _, ex = exclusion
         return {
             "path": rel_path,
             "status": status,
             "bucket": "host_cursor" if "cursor" in ex["reason"].lower() else "verification_skills",
             "mode": "exclude",
             "note": ex["reason"],
+        }
+    if rel_path == "docs/guide/06-verify-and-ship.md":
+        return {
+            "path": rel_path,
+            "status": status,
+            "bucket": "packaging_docs",
+            "mode": "adapt",
+            "note": ADAPTED_REASONS[rel_path],
+        }
+    if rel_path in ADAPTED_REASONS:
+        return {
+            "path": rel_path,
+            "status": status,
+            "bucket": "verification_skills",
+            "mode": "adapt",
+            "note": ADAPTED_REASONS[rel_path],
         }
     if rel_path in (
         "skills/create-formal-verification-skill/SKILL.md",
