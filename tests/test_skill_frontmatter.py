@@ -163,14 +163,14 @@ def test_name_validator_rejects_overlong_name() -> None:
         validate_skill_name("a" * 65)
 
 
-def test_discover_all_87_skills() -> None:
+def test_discover_all_88_skills() -> None:
     from scripts.skill_frontmatter import discover_skills_inventory
 
     records = discover_skills_inventory(ROOT)
-    assert len(records) == 87
+    assert len(records) == 88
 
     canonical = [r for r in records if r.root_rel == "skills"]
-    assert len(canonical) == 68
+    assert len(canonical) == 69
 
     automations = [r for r in records if r.root_rel.startswith("automations/")]
     assert len(automations) == 5
@@ -179,17 +179,27 @@ def test_discover_all_87_skills() -> None:
     assert len(host_specific) == 14
 
 
-def test_all_87_skills_conform_to_frontmatter_contract() -> None:
+def test_all_88_skills_conform_to_frontmatter_contract() -> None:
     from scripts.skill_frontmatter import discover_skills_inventory
 
     records = discover_skills_inventory(ROOT)
-    assert len(records) == 87
+    assert len(records) == 88
 
     for record in records:
         assert record.frontmatter["name"] == record.directory.name
         desc = record.frontmatter["description"]
         assert isinstance(desc, str)
         assert 1 <= len(desc.strip()) <= 1024
+
+
+def test_no_prose_skill_is_in_discovered_inventory() -> None:
+    from scripts.skill_frontmatter import discover_skills_inventory
+
+    records = discover_skills_inventory(ROOT)
+    matches = [record for record in records if record.name == "no-prose"]
+    assert len(matches) == 1
+    assert matches[0].root_rel == "skills"
+    assert matches[0].frontmatter["description"]
 
 
 def test_inventory_detects_directory_missing_skill_md(tmp_path: Path) -> None:

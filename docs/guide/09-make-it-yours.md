@@ -1,6 +1,6 @@
 # Make it yours
 
-poteto-mode is one person's style. The machinery underneath, playbooks, routing, model roles, works just as well wearing yours. This page covers generating a personal mode, capturing lessons from a session, authoring a focused skill, and testing a skill change before you trust it.
+poteto-mode is one person's style. The machinery underneath, playbooks, routing, model roles, works just as well wearing yours. This page covers generating a personal mode, capturing lessons from a session, pruning agent-facing prose, authoring a focused skill, and testing a skill change before you trust it.
 
 ## Generate your own mode with `/automate-me`
 
@@ -27,6 +27,16 @@ Right after a task that taught you something, run:
 ```
 
 [`/reflect`](../../skills/reflect/SKILL.md) sends the transcript to three parallel reviewers, then a synthesizer sorts the proposals into `Accepted`, `Rejected`, and `Backlog` and waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
+
+## Prune agent-facing prose with `/no-prose`
+
+```text
+/no-prose
+```
+
+[`/no-prose`](../../skills/no-prose/SKILL.md) audits agent-facing instructions, skills, rules, and architecture docs in scope. It replaces mechanical claims with checks and deletes claims that existing code already enforces. If prose survives, follow the three-arm blinded ablation in the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md). Remove text only when it misses the pre-registered prune bar. The audit includes the active host's instruction paths, not only Cursor files.
+
+`/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and removes prose that fails blinded ablation.
 
 ## Author a focused skill
 
