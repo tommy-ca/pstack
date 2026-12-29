@@ -56,12 +56,27 @@ EXCLUSIONS = {
     },
     "skills/statechart/scripts/test": {
         "mode": "exclude",
-        "reason": "Static statechart fixtures remain excluded. The Lean 4 statechart mode is deferred, so its upstream tests and corpus are not adopted; the portable messages.test.ts exception is preserved separately.",
+        "reason": "Static statechart test fixtures, oracles, and integration tests; excluded per Laziness Protocol and YAGNI",
     },
-    "skills/statechart/scripts/lean": {
+}
+
+LEAN_DEFERRED_EXCLUSIONS = {
+    path: {
         "mode": "exclude",
         "reason": "Lean 4 statechart mode is deferred because no production caller needs it.",
-    },
+    }
+    for path in (
+        "skills/statechart/scripts/lean",
+        "skills/statechart/scripts/test/lean-corpus",
+        "skills/statechart/scripts/test/lean-attribute.test.ts",
+        "skills/statechart/scripts/test/lean-cli.test.ts",
+        "skills/statechart/scripts/test/lean-deps.test.ts",
+        "skills/statechart/scripts/test/lean-live.test.ts",
+        "skills/statechart/scripts/test/lean-render.test.ts",
+        "skills/statechart/scripts/test/lean-steps.test.ts",
+        "skills/statechart/scripts/test/lean-view.test.ts",
+        "skills/statechart/scripts/test/pipeline.test.ts",
+    )
 }
 
 # Explicit preserved files nested inside an excluded prefix (#1328)
@@ -125,6 +140,15 @@ def get_pin(root: Path | None = None) -> str:
     if not m:
         raise SystemExit("UPSTREAM missing `tree <40-hex>` line")
     return m.group(1)
+
+
+def matching_exclusion(canonical_path: str) -> tuple[str, Dict[str, str]] | None:
+    matches = [
+        (path, info)
+        for path, info in (EXCLUSIONS | LEAN_DEFERRED_EXCLUSIONS).items()
+        if canonical_path == path or canonical_path.startswith(path + "/")
+    ]
+    return max(matches, key=lambda item: len(item[0]), default=None)
 
 
 def get_git_cache_root(root: Path | None = None) -> Optional[Path]:
@@ -191,17 +215,16 @@ def list_tree_artifacts(cache: Path, tree_sha: str) -> List[Dict[str, str]]:
 def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = None) -> Dict[str, Any]:
     active_root = root if root is not None else ROOT
     # Check explicit exclusions
-    for exc_path, info in EXCLUSIONS.items():
-        if canonical_path == exc_path or canonical_path.startswith(exc_path + "/"):
-            if canonical_path in PRESERVED_UNDER_EXCLUSIONS:
-                continue
-            return {
-                "path": canonical_path,
-                "canonical_hash": blob_hash,
-                "category": "excluded",
-                "mode": info["mode"],
-                "reason": info["reason"],
-            }
+    exclusion = matching_exclusion(canonical_path)
+    if exclusion is not None and canonical_path not in PRESERVED_UNDER_EXCLUSIONS:
+        _, info = exclusion
+        return {
+            "path": canonical_path,
+            "canonical_hash": blob_hash,
+            "category": "excluded",
+            "mode": info["mode"],
+            "reason": info["reason"],
+        }
 
     # Principles
     if canonical_path.startswith("skills/principle-") and canonical_path.endswith("/SKILL.md"):
@@ -268,8 +291,9 @@ def classify_artifact(canonical_path: str, blob_hash: str, root: Path | None = N
 
 def classify_drift_entry(rel_path: str, status: str) -> Dict[str, Any]:
     """Partition upstream changes into Swarm buckets and assess portability impact."""
-    if (rel_path in EXCLUSIONS or any(rel_path.startswith(k + "/") for k in EXCLUSIONS)) and rel_path not in PRESERVED_UNDER_EXCLUSIONS:
-        ex = EXCLUSIONS.get(rel_path) or next(v for k, v in EXCLUSIONS.items() if rel_path.startswith(k + "/"))
+    exclusion = matching_exclusion(rel_path)
+    if exclusion is not None and rel_path not in PRESERVED_UNDER_EXCLUSIONS:
+        _, ex = exclusion
         return {
             "path": rel_path,
             "status": status,
