@@ -224,6 +224,22 @@ def test_canonical_index_explicitly_defers_0151_lean_statechart_paths() -> None:
     assert "defer only the upstream Lean 4 statechart addition" in drift_guide["note"]
 
 
+def test_canonical_index_limits_lean_exclusion_reason_to_lean_tests() -> None:
+    lean_pipeline = "skills/statechart/scripts/test/pipeline.test.ts"
+    artifact = canonical_index.classify_artifact(lean_pipeline, "dummy_hash")
+    assert artifact["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" in artifact["reason"]
+
+    drift = canonical_index.classify_drift_entry(lean_pipeline, "M")
+    assert drift["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" in drift["note"]
+
+    retained_test = "skills/statechart/scripts/test/cli.test.ts"
+    artifact = canonical_index.classify_artifact(retained_test, "dummy_hash")
+    assert artifact["mode"] == "exclude"
+    assert "Lean 4 statechart mode is deferred" not in artifact["reason"]
+
+
 def test_vendored_entrypoints_stay_executable() -> None:
     for path in (
         "skills/poteto-mode/scripts/watch-pr/watch-pr",
