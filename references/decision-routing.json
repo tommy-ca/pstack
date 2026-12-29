@@ -3,8 +3,8 @@
   "source": {
     "repository": "cursor/plugins",
     "path_prefix": "pstack/",
-    "revision": "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347",
-    "tree": "dc58ad145b3cd37c6b5648afd4edeab1dd8ebaf3",
+    "revision": "515153c48278e228906827ef27ff4b20584603b8",
+    "tree": "7efd632941ac1ce76955614c6ea12b67a48ccd3a",
     "router_blob": "82a1941713eb18905b93f7c5b2004664f6722898"
   },
   "fallback": "baseline",
@@ -42,7 +42,7 @@
     },
     {
       "playbook": "eval",
-      "canonical_blob": "5e5762500dec34b63219c9002161215fb45ec438",
+      "canonical_blob": "89d25f58f342bdb36bff2d5921925463b30c22ae",
       "selection": "system_two"
     },
     {

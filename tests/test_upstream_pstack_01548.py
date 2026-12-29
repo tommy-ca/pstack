@@ -74,13 +74,35 @@ def test_antigravity_rules_single_source_of_truth(tmp_path: Path) -> None:
     assert (staged / "rules" / "AGENTS.md").read_text(encoding="utf-8") == expected
 
 
-def test_canonical_index_and_classification_include_01548() -> None:
+def test_canonical_index_keeps_existing_01548_adaptations() -> None:
     decision = canonical_index.classify_drift_entry("skills/reframe/SKILL.md", "A")
     assert decision["mode"] == "preserve"
 
     table = (
         ROOT / "skills" / "swarm" / "references" / "classification.tsv"
     ).read_text(encoding="utf-8")
-    assert "# tip=ca782ed8b3c2c521cead8e1720d55c3a5dbf2347" in table
-    assert "skills/reframe/SKILL.md\tA\tport" in table
-    assert "skills/statechart/scripts/janitor.ts\tA\tport" in table
+    assert "# pin=ca782ed8b3c2c521cead8e1720d55c3a5dbf2347" in table
+    assert "# tip=515153c48278e228906827ef27ff4b20584603b8" in table
+    assert "skills/statechart/SKILL.md\tM\taudit" in table
+
+
+def test_01551_classification_records_deferred_lean_gap_and_adapters() -> None:
+    table = (
+        ROOT / "skills" / "swarm" / "references" / "classification.tsv"
+    ).read_text(encoding="utf-8")
+    rows = {
+        parts[0]: {"change": parts[1], "bucket": parts[2], "note": parts[3]}
+        for line in table.splitlines()
+        if line and not line.startswith("#") and not line.startswith("path\t")
+        for parts in [line.split("\t")]
+    }
+
+    assert len(rows) == 102
+    assert rows["skills/statechart/scripts/lean/Extract.lean"]["bucket"] == "skip"
+    assert rows["skills/statechart/scripts/test/pipeline.test.ts"]["bucket"] == "skip"
+    assert "no production caller" in rows[
+        "skills/statechart/scripts/test/pipeline.test.ts"
+    ]["note"]
+    assert rows["skills/statechart/scripts/statechart.ts"]["bucket"] == "audit"
+    assert rows["skills/no-prose/SKILL.md"]["bucket"] == "audit"
+    assert rows["plugin.json"]["bucket"] == "host-owned"

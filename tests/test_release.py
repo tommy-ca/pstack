@@ -27,7 +27,7 @@ def test_port_base_tracks_upstream_packaging() -> None:
     )
     assert recipe.returncode == 0, recipe.stderr
     match = re.search(
-        r"official pstack packaging (\d+\.\d+\.\d+)",
+        r"official pstack packaging\s+(\d+\.\d+\.\d+)",
         recipe.stdout,
     )
     assert match is not None

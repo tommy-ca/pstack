@@ -2,6 +2,19 @@
 
 This ledger distinguishes **observed canonical upstream changes** from **applied, verified changes in the multi-harness port**. An upstream release number is not evidence of local parity. Historical releases remain recorded in git history and [UPSTREAM](UPSTREAM); new syncs append a dated entry, never rewrite historical claims.
 
+## [0.15.51-preview.0] - 2026-12-29
+
+**Port release:** candidate `0.15.51-preview.0`; this entry does not claim publication.
+**Applied canonical source:** `cursor/plugins@515153c48278e228906827ef27ff4b20584603b8` (`pstack/` tree `defc4895e1ba72b7192d051a9560ee9d0c6ad363`).
+**Applied changes:**
+- Promoted the source pin and regenerated the 643-artifact canonical inventory and host package projections.
+- Updated source routing metadata and the future-sync classification table for the 102 changed upstream paths.
+- Kept the local TLA+/TLC statechart behavior and recorded the Lean 4 statechart mode as a deferred gap because no production caller needs it.
+- Kept the specimen calibration evidence at its original routing revision and did not present it as fresh evidence.
+- Refreshed adapter/package static receipts for Grok, Codex, OpenCode, and Antigravity without claiming runtime evidence. The prior OMP live receipt remains unchanged and stale against the new package surface; Droid remains uncovered.
+
+This preview does not claim live parity for a host without current runtime evidence.
+
 ## [0.15.48-preview.0] - 2026-11-24
 
 **Port release:** `0.15.48-preview.0` on `main`.

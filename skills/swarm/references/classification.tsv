@@ -1,21 +1,105 @@
-# pin=2f87c854fe3e2fcda44ca86b46ede35aad3c46b7
-# tip=ca782ed8b3c2c521cead8e1720d55c3a5dbf2347
+# pin=ca782ed8b3c2c521cead8e1720d55c3a5dbf2347
+# tip=515153c48278e228906827ef27ff4b20584603b8
 path	change	bucket	note
-.cursor-plugin/plugin.json	M	skip	Cursor packaging. Excluded from portable root.
-README.md	M	host-owned	Host-owned manifest or adapter documentation.
-docs/guide/02-poteto-mode.md	M	audit	Documentation guide update; retain six-harness conventions.
-docs/harness/claude-code.md	M	audit	Documentation guide update; retain six-harness conventions.
-plugin.json	M	host-owned	Host-owned manifest or adapter documentation.
-skills/arena/SKILL.md	M	port	Reconciled 0.15.43 intent with portable dispatch.
-skills/poteto-help/SKILL.md	M	port	Reconciled 0.15.43 intent with portable dispatch.
-skills/poteto-mode/SKILL.md	M	port	Streamlined router from 0.15.43 with worker.md kickoff trigger.
-skills/reframe/SKILL.md	A	port	New host-neutral skill from 0.15.47-0.15.48 (#1324, #1326).
-skills/setup-pstack/SKILL.md	M	audit	Setup-pstack model updates; retain multi-host configuration overlays.
-skills/statechart/SKILL.md	M	port	Windows Node invocation guidance from 0.15.46 (#1292).
-skills/statechart/scripts/frontends/dot.ts	M	port	CRLF splitLines helper from 0.15.46 (#1292).
-skills/statechart/scripts/janitor.ts	A	port	Cross-platform process janitor from 0.15.46 (#1292).
-skills/statechart/scripts/kill.ts	A	port	Cross-platform process group kill helper from 0.15.46 (#1292).
-skills/statechart/scripts/run.ts	M	port	UTF-8 JVM encoding and splitLines parsing from 0.15.46 (#1292).
-skills/statechart/scripts/statechart.ts	M	port	Cross-platform worker/janitor spawning from 0.15.46 (#1292).
-skills/statechart/scripts/test/cli.test.ts	M	skip	Excluded static statechart test corpus per canonical_index.py.
-skills/statechart/scripts/test/messages.test.ts	M	port	Windows CRLF TLC regression test preserved per canonical_index.py (#1292).
+.cursor-plugin/plugin.json	M	skip	Cursor-only packaging is outside this multi-host port.
+README.md	M	host-owned	Local host packaging is authoritative; do not copy the upstream file.
+docs/guide/06-verify-and-ship.md	M	skip	The only delta adds a Lean statechart claim, and no production caller needs that mode.
+docs/guide/09-make-it-yours.md	M	audit	Port compatible guidance after keeping local host contracts and removing unsupported Lean claims.
+plugin.json	M	host-owned	Local host packaging is authoritative; do not copy the upstream file.
+skills/no-prose/SKILL.md	A	audit	New shared skill is useful, but its source scope names Cursor-only paths and needs host-neutral adaptation.
+skills/poteto-help/SKILL.md	M	audit	Port compatible guidance after keeping local host contracts and removing unsupported Lean claims.
+skills/poteto-help/references/recipes.md	M	audit	Port compatible guidance after keeping local host contracts and removing unsupported Lean claims.
+skills/poteto-mode/playbooks/eval.md	M	audit	Port compatible guidance after keeping local host contracts and removing unsupported Lean claims.
+skills/statechart/SKILL.md	M	audit	Port compatible guidance after keeping local host contracts and removing unsupported Lean claims.
+skills/statechart/references/render.md	M	audit	Keep compatible TLA renderer guidance and omit CSS for the deferred Lean charts.
+skills/statechart/scripts/lean/Extract.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/backends/lemma-chart.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/backends/mermaid.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/backends/proof-chart.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/backends/report.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/frontends/facts.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/frontends/view.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/ir.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/attribute.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/blocks.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/budget.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/check.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/contract.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/fold.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/inline.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/mark.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/reduce.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/trust.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/passes/view-lemmas.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/pipeline.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/run.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/lean/toolchain.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/statechart.ts	M	audit	The local file is a production TLA+/TLC adapter. Keep that path and explicitly defer only the upstream Lean 4 mode because no production caller needs it.
+skills/statechart/scripts/test/lean-attribute.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-cli.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/BranchFold/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Clean/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/EquationArms/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/Mutual/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/TermMode/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/TermMode/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-corpus/WithSorry/report.md	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-deps.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-live.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-render.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-steps.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/lean-view.test.ts	A	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/test/pipeline.test.ts	M	skip	Lean implementation, fixtures, or dispatch support; no production caller needs this mode.
+skills/statechart/scripts/worker.ts	M	audit	The local file is a production TLA+/TLC adapter. Keep that path and explicitly defer only the upstream Lean 4 mode because no production caller needs it.

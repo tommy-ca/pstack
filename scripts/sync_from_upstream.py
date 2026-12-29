@@ -76,10 +76,14 @@ def recipe(upstream_file: Path | None = None) -> str:
    skills/swarm/references/classification.tsv. Pack interrogate reviewer prompts
    with skills/interrogate/scripts/pack.py.
    Applied canonical source is whatever the UPSTREAM tree line records, not
-   the latest observed release. The current compare is official pstack packaging 0.15.48 at commit
-   ca782ed8b3c2c521cead8e1720d55c3a5dbf2347. Review docs/research/upstream-pstack-0.15.48-audit-2026-11-24.md
-   and CHANGELOG.md for candidate 0.15.48, the source manifest, and explicit GAPs.
-   Do not blindly copy `statechart/` and its test corpus, `make-bot-ui/`,
+   the latest observed release. The current compare is official pstack packaging 0.15.51
+   at commit 515153c48278e228906827ef27ff4b20584603b8, with pstack tree
+   defc4895e1ba72b7192d051a9560ee9d0c6ad363. The previous applied pin was
+   0.15.48 at commit ca782ed8b3c2c521cead8e1720d55c3a5dbf2347. Review
+   CHANGELOG.md and skills/swarm/references/classification.tsv for the preview
+   candidate and each path disposition. The Lean 4 statechart mode is deferred
+   because no production caller needs it. Keep compatible local TLA+/TLC behavior.
+   Do not blindly copy Lean-only `statechart/` paths or their test corpus, `make-bot-ui/`,
    `.cursor-plugin/`, `assets/logo.png`, or the separate `advisor/` plugin.
    Upstream 0.15.36 removes its `scripts/orch/` runtime; inspect local callers
    and migrate behavior before considering any local deletion. Do not overwrite
@@ -102,9 +106,11 @@ def recipe(upstream_file: Path | None = None) -> str:
    python3 scripts/verify_portable.py check-staleness, targeted pytest and
    independent negative-control/model checks on the exact candidate head.
    Record host gaps separately from source-only/offline PASS in CHANGELOG.md.
-7. ONLY after #850's verification gate, promote UPSTREAM, the package upstream_pin,
-   canonical inventory, host versions and generated projections together.
-   Do not claim release or live parity for an untested host.
+7. Run the source-backed pin, inventory, package, routing, and host acceptance
+   checks. Obtain an independent exact-head verifier verdict for each stacked PR.
+   Promote UPSTREAM, the package upstream_pin, canonical inventory, routing
+   metadata, host versions, and generated projections together. Do not claim
+   release or live parity for an untested host.
 """
 
 

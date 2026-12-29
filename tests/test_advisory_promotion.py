@@ -30,6 +30,7 @@ from scripts.route_resolver import (
     resolve_skill_order_with_shadow,
 )
 from scripts.setup_pstack import resolve_profiles_dir
+from tests.jev_test_fixtures import current_mapping_specimen_fixture
 
 
 @pytest.fixture
@@ -42,8 +43,12 @@ class TestAdvisoryPromotionPolicy:
     """Test suite for advisory promotion gates, safety invariants, and reversibility."""
 
     @pytest.fixture(autouse=True)
-    def allow_fixture_evidence(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def allow_fixture_evidence(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         monkeypatch.setenv("PSTACK_JEV_ALLOW_FIXTURE_EVIDENCE", "1")
+        evidence = current_mapping_specimen_fixture(ROOT, tmp_path / "jev-evidence.json")
+        monkeypatch.setenv("PSTACK_JEV_CALIBRATED_EVIDENCE", str(evidence))
 
     def test_default_specimen_fixture_fails_closed_without_override(
         self, grok_profile: dict, monkeypatch: pytest.MonkeyPatch
@@ -51,6 +56,10 @@ class TestAdvisoryPromotionPolicy:
         """The checked-in specimen fixture alone must not self-promote in production (#676)."""
         monkeypatch.delenv("PSTACK_JEV_ALLOW_FIXTURE_EVIDENCE", raising=False)
         monkeypatch.delenv("PSTACK_JEV_ALLOW_FIXTURE_PROMOTION", raising=False)
+        monkeypatch.setenv(
+            "PSTACK_JEV_CALIBRATED_EVIDENCE",
+            str(ROOT / "references" / "calibrated-evidence.json"),
+        )
         query = "The auth endpoint returns 500 when username contains plus sign"
         obs = ProviderObservation(
             outcome=DecisionOutcome(status="decided", kind="choice", value="bug-fix"),

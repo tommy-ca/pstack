@@ -33,7 +33,8 @@ def test_read_only_recipe_records_candidate_without_promoting_pin(tmp_path: Path
     assert "CHANGELOG.md" in recipe
     assert "scripts/sync_from_upstream.py" in recipe
     assert "scripts/verify_portable.py" in recipe
-    assert "ONLY after #850" in recipe
+    assert "exact-head" in recipe
+    assert "#850" not in recipe
     assert "Do not blindly copy" in recipe
     assert upstream.read_bytes() == before
 
@@ -98,9 +99,10 @@ def test_applied_and_candidate_release_are_distinct() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     descriptor = (ROOT / "pstack.package.json").read_text(encoding="utf-8")
     assert "0.15.36-preview.0" in changelog
-    assert "0.15.48" in changelog
-    assert '"upstream_pin": "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347"' in descriptor
-    assert "0.15.48" in descriptor
+    assert "## [0.15.48-preview.0] - 2026-11-24" in changelog
+    assert "## [0.15.51-preview.0] - 2026-12-29" in changelog
+    assert '"upstream_pin": "515153c48278e228906827ef27ff4b20584603b8"' in descriptor
+    assert '"version": "0.15.51-preview.0"' in descriptor
 
 
 def test_agentic_orchestrate_has_one_owner_and_independent_pr_verification() -> None:

@@ -10,7 +10,7 @@ First principles only. Do not treat community pstack ports as the spec.
 
 | Source | Pin | Role |
 |---|---|---|
-| Official pstack | [cursor/plugins `pstack/`](https://github.com/cursor/plugins/tree/main/pstack) tree `ca782ed8b3c2c521cead8e1720d55c3a5dbf2347` | 23 named playbooks, `opening-a-pr.md`, 24 `principle-*` skills, `/poteto-mode` router; current upstream packaging `0.15.48`. This port carries `0.15.48-preview.0`. |
+| Official pstack | [cursor/plugins `pstack/`](https://github.com/cursor/plugins/tree/main/pstack) commit `515153c48278e228906827ef27ff4b20584603b8`, tree `defc4895e1ba72b7192d051a9560ee9d0c6ad363` | 22 upstream playbooks, 24 `principle-*` skills, `/poteto-mode` router, and 643 canonical artifacts. Upstream packaging is `0.15.51`. This port carries `0.15.51-preview.0` and defers Lean 4 statechart because no production caller needs it. |
 | Official grok-build | [xai-org/grok-build](https://github.com/xai-org/grok-build) commit `c2ad97f87aea4303b6000a2c22128bc91ee76c9b` | Plugin install, inspect JSON, headless flags, live tool ids |
 | This port | [grok-tools.md](./skills/poteto-mode/references/grok-tools.md) | Call-site mapping onto those grok-build tools |
 

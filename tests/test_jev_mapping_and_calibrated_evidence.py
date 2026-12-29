@@ -65,7 +65,7 @@ class TestCanonicalMappingFreshness:
 
     def test_applied_canonical_pin_matches_package_and_upstream(self) -> None:
         pin = _get_applied_canonical_pin(str(ROOT))
-        assert pin == "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347"
+        assert pin == "515153c48278e228906827ef27ff4b20584603b8"
 
     def test_stale_mapping_revision_fails_closed_to_baseline(
         self, grok_profile: dict[str, Any], valid_candidate_observation: ProviderObservation, monkeypatch: pytest.MonkeyPatch
@@ -346,10 +346,19 @@ class TestPersistedCalibratedEvidenceGate:
         assert res.advisory_promoted is False
         assert res.status == baseline.status
 
-    def test_known_good_fixture_promotes_under_explicitly_promoted_policy(
+    def test_pre_0151_specimen_fixture_stays_stale_after_pin_promotion(
         self, grok_profile: dict[str, Any], valid_candidate_observation: ProviderObservation, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("PSTACK_JEV_ALLOW_FIXTURE_EVIDENCE", "1")
+        fixture = load_calibrated_evidence_receipt(
+            ROOT / "references" / "calibrated-evidence.json"
+        )
+        assert fixture is not None
+        assert fixture.source_revision == "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347"
+        assert fixture.canonical_mapping_revision != compute_file_sha256(
+            ROOT / "references" / "decision-routing.json"
+        )
+
         query = "Fix null pointer exception in auth handler"
         baseline = resolve_skill_order(grok_profile, query, ROOT)
         assert baseline.status == "unmatched"
@@ -363,10 +372,8 @@ class TestPersistedCalibratedEvidenceGate:
             mode="advisory",
             safe_summary=query,
         )
-        assert res.advisory_promoted is True
-        assert res.status == "matched"
-        assert res.target == "bug-fix"
-        assert res.kind == "playbook"
+        assert res.advisory_promoted is False
+        assert res.status == baseline.status
 
     def test_promoted_provenance_receipt_authorizes_advisory_promotion(
         self, grok_profile: dict[str, Any], valid_candidate_observation: ProviderObservation, tmp_path: Path

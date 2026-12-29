@@ -115,7 +115,11 @@ def test_guide_teaches_sync_then_adapt() -> None:
     sha = pin.stdout.strip()
     assert re.fullmatch(r"[0-9a-f]{40}", sha), sha
     plan = (ROOT / "TEST-PLAN.md").read_text(encoding="utf-8")
-    assert f"tree `{sha}`" in plan, sha
+    upstream = (ROOT / "UPSTREAM").read_text(encoding="utf-8")
+    tree = re.search(r"^Upstream pstack tree SHA: ([0-9a-f]{40})$", upstream, re.MULTILINE)
+    assert tree is not None
+    assert f"commit `{sha}`" in plan, sha
+    assert f"tree `{tree.group(1)}`" in plan, tree.group(1)
     assert "46125561306434d8a1d7745d540d8932ab0cd2a2" not in plan
     recipe = subprocess.run(
         [sys.executable, str(ROOT / "scripts/sync_from_upstream.py"), "--recipe"],

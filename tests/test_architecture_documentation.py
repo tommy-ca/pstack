@@ -72,12 +72,13 @@ def test_host_support_table_reflects_actual_profiles() -> None:
     assert set(package["host_targets"]) <= set(table), "shipped targets missing from host table"
 
 
-def test_upstream_source_of_truth_matches_package_pin() -> None:
+def test_current_pin_and_historical_architecture_pin_are_not_conflated() -> None:
     desc = json.loads((ROOT / "pstack.package.json").read_text(encoding="utf-8"))
     canonical = (ROOT / "UPSTREAM").read_text(encoding="utf-8")
     assert f"tree {desc['upstream_pin']}" in canonical
-    assert desc["upstream_pin"] in _doc()
-    assert desc["version"] in _doc()
+    assert desc["version"] == "0.15.51-preview.0"
+    assert "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347" in _doc()
+    assert "0.15.48-preview.0" in _doc()
 
 
 def test_documented_relative_links_resolve_within_repository() -> None:

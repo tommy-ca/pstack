@@ -35,6 +35,7 @@ from scripts.route_resolver import (
     resolve_skill_order_with_shadow,
 )
 from scripts.setup_pstack import resolve_profiles_dir
+from tests.jev_test_fixtures import current_mapping_specimen_fixture
 
 
 class SpyDecisionProvider(SemanticDecisionProvider):
@@ -76,8 +77,12 @@ class TestJevPrivacyAndBypassGuards:
     """Verifies that provider is never called on bypass routes or without positive safe context."""
 
     @pytest.fixture(autouse=True)
-    def allow_fixture_evidence(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def allow_fixture_evidence(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         monkeypatch.setenv("PSTACK_JEV_ALLOW_FIXTURE_EVIDENCE", "1")
+        evidence = current_mapping_specimen_fixture(ROOT, tmp_path / "jev-evidence.json")
+        monkeypatch.setenv("PSTACK_JEV_CALIBRATED_EVIDENCE", str(evidence))
 
     def test_zero_provider_calls_on_explicit_slash_command(self, grok_profile: dict) -> None:
         spy = SpyDecisionProvider()
